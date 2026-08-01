@@ -23,7 +23,6 @@
 
     aside { width: 380px; background: var(--panel); padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
 
-    /* Suite Navigation Bar */
     .suite-nav {
       display: flex;
       gap: 6px;
@@ -79,7 +78,6 @@
   </main>
 
   <aside>
-    <!-- Navigation Header -->
     <nav class="suite-nav">
       <a href="index.html">2-Gear</a>
       <a href="planetary.html">Planetary</a>
@@ -101,7 +99,7 @@
         <span id="travelOut">0.0 mm</span>
       </div>
       <div class="readout-item">
-        <span>Pitch Radius (r<sub>p</sub>)</span>
+        <span>Pitch Radius (rₚ)</span>
         <span id="radiusOut">45.0 mm</span>
       </div>
       <div class="readout-item">
@@ -113,11 +111,11 @@
     <div class="control-group">
       <h3 class="pinion-title">Pinion Gear (Rotational Input)</h3>
       <div class="input-row">
-        <label>Teeth (N<sub>p</sub>): <b id="pinionTeethVal">18</b></label>
+        <label>Teeth (Nₚ): <b id="pinionTeethVal">18</b></label>
         <input type="range" id="pinionTeeth" min="12" max="36" step="2" value="18">
       </div>
       <div class="input-row">
-        <label>Input Speed (&omega;): <b id="pinionSpeedVal">60</b> RPM</label>
+        <label>Input Speed (ω): <b id="pinionSpeedVal">60</b> RPM</label>
         <input type="range" id="pinionSpeed" min="-180" max="180" value="60">
       </div>
     </div>
@@ -147,9 +145,9 @@
     let N_p = parseInt(pinionTeethInput.value);
     let RPM = parseInt(pinionSpeedInput.value);
 
-    const moduleVal = 5; // Module (pitch scale factor)
+    const moduleVal = 5; 
     let anglePinion = 0;
-    let rackPosition = 0; // Linear translation (pixels)
+    let rackPosition = 0; 
 
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2 - 40;
@@ -161,10 +159,10 @@
       document.getElementById('pinionTeethVal').textContent = N_p;
       document.getElementById('pinionSpeedVal').textContent = RPM;
 
-      const r_p = (N_p * moduleVal) / 2; // Pitch radius (mm)
-      const omega = (RPM * 2 * Math.PI) / 60; // rad/s
-      const v = omega * r_p; // Linear velocity: v = w * r (mm/s)
-      const distPerRev = 2 * Math.PI * r_p; // Circumference pitch length
+      const r_p = (N_p * moduleVal) / 2; 
+      const omega = (RPM * 2 * Math.PI) / 60; 
+      const v = omega * r_p; 
+      const distPerRev = 2 * Math.PI * r_p; 
 
       document.getElementById('linearVelOut').textContent = `${v.toFixed(1)} mm/s`;
       document.getElementById('travelOut').textContent = `${(rackPosition * 0.5).toFixed(1)} mm`;
@@ -196,7 +194,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Center hub & spoke indicator
       ctx.beginPath();
       ctx.arc(0, 0, radius * 0.25, 0, Math.PI * 2);
       ctx.fillStyle = '#0f172a';
@@ -213,7 +210,7 @@
     }
 
     function drawRack(pinionX, pinionY, pinionRadius, rackOffsetX) {
-      const rackY = pinionY + pinionRadius + 4; // Meshing pitch line
+      const rackY = pinionY + pinionRadius + 4; 
       const rackHeight = 24;
       const rackLength = 800;
       const toothWidth = (Math.PI * moduleVal);
@@ -224,14 +221,12 @@
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
 
-      // Base rack bar
       ctx.beginPath();
       const startX = pinionX - rackLength / 2 + (rackOffsetX % toothWidth);
       ctx.rect(startX, rackY, rackLength, rackHeight);
       ctx.fill();
       ctx.stroke();
 
-      // Linear teeth
       ctx.beginPath();
       for (let i = -numTeeth; i < numTeeth; i++) {
         const tx = pinionX + (i * toothWidth) + (rackOffsetX % toothWidth);
@@ -252,17 +247,14 @@
       updateKinematics();
 
       const r_p = (N_p * moduleVal) / 2;
-      const omega = (RPM * 2 * Math.PI) / 60; // rad/s
+      const omega = (RPM * 2 * Math.PI) / 60; 
       
       anglePinion += omega * dt;
-      rackPosition += omega * r_p * dt; // Linear translation dx = w * r * dt
+      rackPosition += omega * r_p * dt; 
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw Rack first (below pinion)
       drawRack(centerX, centerY, r_p, rackPosition);
-
-      // Draw Pinion Gear
       drawPinion(centerX, centerY, r_p, N_p, anglePinion);
 
       requestAnimationFrame(animate);

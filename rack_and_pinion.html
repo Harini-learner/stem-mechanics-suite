@@ -6,263 +6,107 @@
   <title>Rack & Pinion Mechanism - STEM Mechanics Suite</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --accent: #38bdf8;
-      --text: #f8fafc;
-      --text-dim: #94a3b8;
-      --pinion-color: #3b82f6;
-      --rack-color: #10b981;
+      --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; --text-dim: #94a3b8;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background-color: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
-
-    main { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; }
     canvas { background: #020617; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-
     aside { width: 380px; background: var(--panel); padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-
-    .suite-nav {
-      display: flex;
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.3);
-      padding: 4px;
-      border-radius: 8px;
-    }
-
-    .suite-nav a {
-      flex: 1;
-      text-align: center;
-      padding: 8px 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-dim);
-      text-decoration: none;
-      border-radius: 6px;
-      transition: all 0.2s ease;
-    }
-
-    .suite-nav a:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .suite-nav a.active {
-      background: var(--accent);
-      color: #0f172a;
-    }
-
-    .header span { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .suite-nav { display: flex; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 8px; }
+    .suite-nav a { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-decoration: none; border-radius: 6px; }
+    .suite-nav a:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .suite-nav a.active { background: var(--accent); color: #0f172a; }
+    .header span { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
     .header h1 { font-size: 1.4rem; margin-top: 2px; }
-
     .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; }
     .readout-item span:first-child { display: block; font-size: 0.75rem; color: var(--text-dim); }
     .readout-item span:last-child { font-size: 1.05rem; font-weight: bold; color: var(--accent); }
-
     .control-group { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
-    .control-group h3 { font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .pinion-title { color: var(--pinion-color); }
-    .rack-title { color: var(--rack-color); }
-
+    .control-group h3 { font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; }
     .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; }
     .input-row input[type="range"] { flex: 1; margin-left: 10px; }
-
-    footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: auto; padding-top: 12px; }
+    footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: auto; }
   </style>
 </head>
 <body>
-
-  <main>
-    <canvas id="gearCanvas" width="580" height="580"></canvas>
-  </main>
-
+  <main><canvas id="gearCanvas" width="580" height="580"></canvas></main>
   <aside>
     <nav class="suite-nav">
       <a href="index.html">2-Gear</a>
       <a href="planetary.html">Planetary</a>
       <a href="rack_and_pinion.html" class="active">Rack & Pinion</a>
     </nav>
-
-    <div class="header">
-      <span>Advanced STEM Suite</span>
-      <h1>Linear Actuation Dynamics</h1>
-    </div>
-
+    <div class="header"><span>Advanced STEM Suite</span><h1>Linear Actuation Dynamics</h1></div>
     <div class="readout-grid">
-      <div class="readout-item">
-        <span>Linear Velocity (v)</span>
-        <span id="linearVelOut">0.0 mm/s</span>
-      </div>
-      <div class="readout-item">
-        <span>Rack Travel Distance</span>
-        <span id="travelOut">0.0 mm</span>
-      </div>
-      <div class="readout-item">
-        <span>Pitch Radius (rₚ)</span>
-        <span id="radiusOut">45.0 mm</span>
-      </div>
-      <div class="readout-item">
-        <span>Distance / Turn</span>
-        <span id="distPerRevOut">282.7 mm</span>
-      </div>
+      <div class="readout-item"><span>Linear Velocity (v)</span><span id="linearVelOut">0.0 mm/s</span></div>
+      <div class="readout-item"><span>Travel Distance</span><span id="travelOut">0.0 mm</span></div>
+      <div class="readout-item"><span>Pitch Radius (rₚ)</span><span id="radiusOut">45.0 mm</span></div>
+      <div class="readout-item"><span>Distance / Turn</span><span id="distPerRevOut">282.7 mm</span></div>
     </div>
-
     <div class="control-group">
-      <h3 class="pinion-title">Pinion Gear (Rotational Input)</h3>
-      <div class="input-row">
-        <label>Teeth (Nₚ): <b id="pinionTeethVal">18</b></label>
-        <input type="range" id="pinionTeeth" min="12" max="36" step="2" value="18">
-      </div>
-      <div class="input-row">
-        <label>Input Speed (ω): <b id="pinionSpeedVal">60</b> RPM</label>
-        <input type="range" id="pinionSpeed" min="-180" max="180" value="60">
-      </div>
+      <h3>Pinion Gear Input</h3>
+      <div class="input-row"><label>Teeth (Nₚ): <b id="pinionTeethVal">18</b></label><input type="range" id="pinionTeeth" min="12" max="36" step="2" value="18"></div>
+      <div class="input-row"><label>Speed: <b id="pinionSpeedVal">60</b> RPM</label><input type="range" id="pinionSpeed" min="-180" max="180" value="60"></div>
     </div>
-
-    <div class="control-group">
-      <h3 class="rack-title">Linear Rack (Translational Output)</h3>
-      <div class="input-row">
-        <label>Module Pitch (m): <b>5.0</b> mm</label>
-      </div>
-      <div class="input-row">
-        <label>Force Mult.: <b id="forceMultVal">1.0x</b></label>
-      </div>
-    </div>
-
-    <footer>
-      STEM Mechanics Suite | Linear Motion Module
-    </footer>
+    <footer>STEM Mechanics Suite | Linear Motion Module</footer>
   </aside>
-
   <script>
     const canvas = document.getElementById('gearCanvas');
     const ctx = canvas.getContext('2d');
-
     const pinionTeethInput = document.getElementById('pinionTeeth');
     const pinionSpeedInput = document.getElementById('pinionSpeed');
-
-    let N_p = parseInt(pinionTeethInput.value);
-    let RPM = parseInt(pinionSpeedInput.value);
-
     const moduleVal = 5; 
-    let anglePinion = 0;
-    let rackPosition = 0; 
+    let anglePinion = 0, rackPosition = 0;
+    const centerX = canvas.width / 2, centerY = canvas.height / 2 - 40;
 
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2 - 40;
-
-    function updateKinematics() {
-      N_p = parseInt(pinionTeethInput.value);
-      RPM = parseInt(pinionSpeedInput.value);
-
+    function animate(time) {
+      if (!window.lastTime) window.lastTime = time;
+      const dt = (time - window.lastTime) / 1000; window.lastTime = time;
+      let N_p = parseInt(pinionTeethInput.value), RPM = parseInt(pinionSpeedInput.value);
       document.getElementById('pinionTeethVal').textContent = N_p;
       document.getElementById('pinionSpeedVal').textContent = RPM;
-
-      const r_p = (N_p * moduleVal) / 2; 
-      const omega = (RPM * 2 * Math.PI) / 60; 
-      const v = omega * r_p; 
-      const distPerRev = 2 * Math.PI * r_p; 
-
-      document.getElementById('linearVelOut').textContent = `${v.toFixed(1)} mm/s`;
+      const r_p = (N_p * moduleVal) / 2, omega = (RPM * 2 * Math.PI) / 60;
+      document.getElementById('linearVelOut').textContent = `${(omega * r_p).toFixed(1)} mm/s`;
       document.getElementById('travelOut').textContent = `${(rackPosition * 0.5).toFixed(1)} mm`;
       document.getElementById('radiusOut').textContent = `${r_p.toFixed(1)} mm`;
-      document.getElementById('distPerRevOut').textContent = `${distPerRev.toFixed(1)} mm`;
-      document.getElementById('forceMultVal').textContent = `${(100 / r_p).toFixed(2)}x`;
-    }
+      document.getElementById('distPerRevOut').textContent = `${(2 * Math.PI * r_p).toFixed(1)} mm`;
 
-    function drawPinion(x, y, radius, teeth, angle) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillStyle = '#3b82f6';
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-
-      ctx.beginPath();
-      const toothDepth = 8;
-      const numPoints = teeth * 2;
-      for (let i = 0; i < numPoints; i++) {
-        const r = (i % 2 === 0) ? radius + toothDepth : radius;
-        const a = (i * Math.PI) / teeth;
-        const px = r * Math.cos(a);
-        const py = r * Math.sin(a);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.25, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(radius * 0.8, 0);
-      ctx.strokeStyle = '#fff';
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawRack(pinionX, pinionY, pinionRadius, rackOffsetX) {
-      const rackY = pinionY + pinionRadius + 4; 
-      const rackHeight = 24;
-      const rackLength = 800;
-      const toothWidth = (Math.PI * moduleVal);
-      const numTeeth = Math.floor(rackLength / toothWidth);
-
-      ctx.save();
-      ctx.fillStyle = '#10b981';
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-
-      ctx.beginPath();
-      const startX = pinionX - rackLength / 2 + (rackOffsetX % toothWidth);
-      ctx.rect(startX, rackY, rackLength, rackHeight);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      for (let i = -numTeeth; i < numTeeth; i++) {
-        const tx = pinionX + (i * toothWidth) + (rackOffsetX % toothWidth);
-        ctx.rect(tx - toothWidth / 4, rackY - 8, toothWidth / 2, 8);
-      }
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    let lastTime = 0;
-    function animate(time) {
-      if (!lastTime) lastTime = time;
-      const dt = (time - lastTime) / 1000;
-      lastTime = time;
-
-      updateKinematics();
-
-      const r_p = (N_p * moduleVal) / 2;
-      const omega = (RPM * 2 * Math.PI) / 60; 
-      
       anglePinion += omega * dt;
-      rackPosition += omega * r_p * dt; 
+      rackPosition += omega * r_p * dt;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      drawRack(centerX, centerY, r_p, rackPosition);
-      drawPinion(centerX, centerY, r_p, N_p, anglePinion);
+      // Draw Rack Bar
+      ctx.save();
+      ctx.fillStyle = '#10b981'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      const rackY = centerY + r_p + 4, rackLength = 800, toothWidth = Math.PI * moduleVal;
+      ctx.beginPath();
+      ctx.rect(centerX - rackLength / 2 + (rackPosition % toothWidth), rackY, rackLength, 24);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      for (let i = -20; i < 40; i++) {
+        ctx.rect(centerX + (i * toothWidth) + (rackPosition % toothWidth) - toothWidth / 4, rackY - 8, toothWidth / 2, 8);
+      }
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Draw Pinion Gear
+      ctx.save();
+      ctx.translate(centerX, centerY); ctx.rotate(anglePinion);
+      ctx.fillStyle = '#3b82f6'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < N_p * 2; i++) {
+        const r = (i % 2 === 0) ? r_p + 8 : r_p;
+        const a = (i * Math.PI) / N_p;
+        ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r_p * 0.25, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.stroke();
+      ctx.restore();
 
       requestAnimationFrame(animate);
     }
-
-    pinionTeethInput.addEventListener('input', updateKinematics);
-    pinionSpeedInput.addEventListener('input', updateKinematics);
-
     requestAnimationFrame(animate);
   </script>
 </body>

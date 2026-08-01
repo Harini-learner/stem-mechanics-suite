@@ -6,117 +6,62 @@
   <title>Planetary Gear Train - STEM Mechanics Suite</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --accent: #38bdf8;
-      --text: #f8fafc;
-      --text-dim: #94a3b8;
+      --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f8fafc; --text-dim: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background-color: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
-    main { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; }
     canvas { background: #020617; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
     aside { width: 380px; background: var(--panel); padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-    
-    .suite-nav { display: flex; gap: 6px; background: rgba(0, 0, 0, 0.3); padding: 4px; border-radius: 8px; }
-    .suite-nav a { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-decoration: none; border-radius: 6px; transition: all 0.2s ease; }
-    .suite-nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .suite-nav { display: flex; gap: 6px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 8px; }
+    .suite-nav a { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-decoration: none; border-radius: 6px; }
+    .suite-nav a:hover { color: var(--text); background: rgba(255,255,255,0.05); }
     .suite-nav a.active { background: var(--accent); color: #0f172a; }
-
-    .header span { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .header span { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
     .header h1 { font-size: 1.4rem; margin-top: 2px; }
-
     .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; }
     .readout-item span:first-child { display: block; font-size: 0.75rem; color: var(--text-dim); }
     .readout-item span:last-child { font-size: 1.05rem; font-weight: bold; color: var(--accent); }
-
     .control-group { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
-    .control-group h3 { font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .control-group h3 { font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; }
     .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; }
     .input-row input[type="range"] { flex: 1; margin-left: 10px; }
-
-    footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: auto; padding-top: 12px; }
+    footer { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: auto; }
   </style>
 </head>
 <body>
-  <main>
-    <canvas id="gearCanvas" width="580" height="580"></canvas>
-  </main>
-
+  <main><canvas id="gearCanvas" width="580" height="580"></canvas></main>
   <aside>
     <nav class="suite-nav">
       <a href="index.html">2-Gear</a>
       <a href="planetary.html" class="active">Planetary</a>
       <a href="rack_and_pinion.html">Rack & Pinion</a>
     </nav>
-
-    <div class="header">
-      <span>Advanced STEM Suite</span>
-      <h1>Planetary Gear Train</h1>
-    </div>
-
+    <div class="header"><span>Advanced STEM Suite</span><h1>Planetary Gear Train</h1></div>
     <div class="readout-grid">
-      <div class="readout-item">
-        <span>Sun Teeth (Nₛ)</span>
-        <span id="sunTeethOut">24</span>
-      </div>
-      <div class="readout-item">
-        <span>Ring Teeth (Nᵣ)</span>
-        <span id="ringTeethOut">72</span>
-      </div>
-      <div class="readout-item">
-        <span>Gear Ratio</span>
-        <span id="ratioOut">4.0 : 1</span>
-      </div>
-      <div class="readout-item">
-        <span>Carrier RPM</span>
-        <span id="carrierRpmOut">15.0</span>
-      </div>
+      <div class="readout-item"><span>Sun Teeth (Nₛ)</span><span id="sunTeethOut">24</span></div>
+      <div class="readout-item"><span>Ring Teeth (Nᵣ)</span><span id="ringTeethOut">72</span></div>
+      <div class="readout-item"><span>Gear Ratio</span><span id="ratioOut">4.0 : 1</span></div>
+      <div class="readout-item"><span>Carrier RPM</span><span id="carrierRpmOut">15.0</span></div>
     </div>
-
     <div class="control-group">
       <h3>Sun Gear Input</h3>
-      <div class="input-row">
-        <label>Teeth (Nₛ): <b id="sunVal">24</b></label>
-        <input type="range" id="sunTeeth" min="12" max="36" step="6" value="24">
-      </div>
-      <div class="input-row">
-        <label>Speed (RPM): <b id="speedVal">60</b></label>
-        <input type="range" id="inputSpeed" min="-120" max="120" value="60">
-      </div>
+      <div class="input-row"><label>Teeth (Nₛ): <b id="sunVal">24</b></label><input type="range" id="sunTeeth" min="12" max="36" step="6" value="24"></div>
+      <div class="input-row"><label>Speed (RPM): <b id="speedVal">60</b></label><input type="range" id="inputSpeed" min="-120" max="120" value="60"></div>
     </div>
-
-    <footer>
-      STEM Mechanics Suite | Planetary Dynamics Module
-    </footer>
+    <footer>STEM Mechanics Suite | Planetary Module</footer>
   </aside>
-
   <script>
     const canvas = document.getElementById('gearCanvas');
     const ctx = canvas.getContext('2d');
-
     const sunInput = document.getElementById('sunTeeth');
     const speedInput = document.getElementById('inputSpeed');
-
-    let N_s = parseInt(sunInput.value);
-    let N_p = 24; 
-    let N_r = N_s + 2 * N_p; 
-    let RPM = parseInt(speedInput.value);
-
-    let angleSun = 0;
-    let angleCarrier = 0;
-
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
+    let N_p = 24, angleSun = 0, angleCarrier = 0;
+    const centerX = canvas.width / 2, centerY = canvas.height / 2;
 
     function drawGear(x, y, radius, teeth, angle, color) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.fillStyle = color;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
       ctx.beginPath();
       const toothDepth = 6;
       for (let i = 0; i < teeth * 2; i++) {
@@ -124,85 +69,45 @@
         const a = (i * Math.PI) / teeth;
         ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.25, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-      ctx.stroke();
-
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, radius * 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
     let lastTime = 0;
     function animate(time) {
       if (!lastTime) lastTime = time;
-      const dt = (time - lastTime) / 1000;
-      lastTime = time;
-
-      N_s = parseInt(sunInput.value);
-      N_r = N_s + 2 * N_p;
-      RPM = parseInt(speedInput.value);
-
+      const dt = (time - lastTime) / 1000; lastTime = time;
+      let N_s = parseInt(sunInput.value), N_r = N_s + 2 * N_p, RPM = parseInt(speedInput.value);
       document.getElementById('sunVal').textContent = N_s;
       document.getElementById('speedVal').textContent = RPM;
       document.getElementById('sunTeethOut').textContent = N_s;
       document.getElementById('ringTeethOut').textContent = N_r;
-      
       const ratio = (1 + N_r / N_s);
       document.getElementById('ratioOut').textContent = `${ratio.toFixed(1)} : 1`;
       document.getElementById('carrierRpmOut').textContent = (RPM / ratio).toFixed(1);
 
-      const omegaSun = (RPM * 2 * Math.PI) / 60;
-      const omegaCarrier = omegaSun / ratio;
-
-      angleSun += omegaSun * dt;
-      angleCarrier += omegaCarrier * dt;
+      angleSun += ((RPM * 2 * Math.PI) / 60) * dt;
+      angleCarrier += (((RPM * 2 * Math.PI) / 60) / ratio) * dt;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const m = 3.5, r_s = (N_s * m) / 2, r_p = (N_p * m) / 2, r_r = (N_r * m) / 2, d_carrier = r_s + r_p;
 
-      const m = 3.5; 
-      const r_s = (N_s * m) / 2;
-      const r_p = (N_p * m) / 2;
-      const r_r = (N_r * m) / 2;
-      const d_carrier = r_s + r_p;
+      ctx.save(); ctx.translate(centerX, centerY); ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.arc(0, 0, r_r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 
-      // Outer Ring Gear
-      ctx.save();
-      ctx.translate(centerX, centerY);
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.arc(0, 0, r_r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Sun Gear
       drawGear(centerX, centerY, r_s, N_s, angleSun, '#eab308');
 
-      // 3 Planet Gears
       for (let i = 0; i < 3; i++) {
         const armAngle = angleCarrier + (i * 2 * Math.PI / 3);
-        const px = centerX + d_carrier * Math.cos(armAngle);
-        const py = centerY + d_carrier * Math.sin(armAngle);
-
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(centerX, centerY);
-        ctx.lineTo(px, py);
-        ctx.stroke();
-
-        const planetSelfRotation = - (N_s / N_p) * (angleSun - angleCarrier) + angleCarrier;
-        drawGear(px, py, r_p, N_p, planetSelfRotation, '#38bdf8');
+        const px = centerX + d_carrier * Math.cos(armAngle), py = centerY + d_carrier * Math.sin(armAngle);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.lineTo(px, py); ctx.stroke();
+        drawGear(px, py, r_p, N_p, - (N_s / N_p) * (angleSun - angleCarrier) + angleCarrier, '#38bdf8');
       }
-
       requestAnimationFrame(animate);
     }
-
     requestAnimationFrame(animate);
   </script>
 </body>

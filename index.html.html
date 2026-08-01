@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Mechanics Simulator - Gear Dynamics</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-viewport: #020617;
+      --bg-panel: #1e293b;
+      --accent-a: #38bdf8; /* Driver Blue */
+      --accent-b: #f59e0b; /* Driven Amber */
+      --google-blue: #4285F4;
+      --google-green: #34A853;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-container { display: flex; width: 100%; height: 100%; }
+
+    .viewport {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: var(--bg-viewport);
+      padding: 20px;
+    }
+
+    canvas {
+      background-color: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .control-panel {
+      width: 420px;
+      background-color: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .panel-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bg-main);
+      background-color: var(--accent-a);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+    }
+
+    .panel-title { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+
+    .panel-section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 6px;
+    }
+
+    .driver-title { color: var(--accent-a); }
+    .driven-title { color: var(--accent-b); }
+
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .label-row { display: flex; justify-content: space-between; align-items: center; }
+
+    label { font-size: 0.85rem; color: var(--text-muted); }
+
+    .input-row { display: flex; gap: 8px; align-items: center; }
+
+    .num-input {
+      width: 75px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: #334155;
+      outline: none;
+      accent-color: var(--accent-a);
+      cursor: pointer;
+    }
+
+    #r2_radius, #eta_eff { accent-color: var(--accent-b); }
+
+    .readout-card {
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .readout-item { display: flex; flex-direction: column; }
+    .readout-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; }
+    .readout-val { font-weight: 800; font-family: monospace; font-size: 1.05rem; color: var(--accent-a); }
+    .readout-val.driven { color: var(--accent-b); }
+
+    footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <main class="viewport">
+      <canvas id="simCanvas" width="750" height="580"></canvas>
+    </main>
+
+    <aside class="control-panel">
+      <div class="panel-header">
+        <span class="badge">Google Student Ambassador Tool</span>
+        <h1 class="panel-title">Gear Dynamics Simulator</h1>
+      </div>
+
+      <!-- Real-time Readouts -->
+      <div class="readout-card">
+        <div class="readout-item">
+          <span class="readout-label">Output Speed (&omega;<sub>2</sub>)</span>
+          <span id="readout_w2" class="readout-val driven">-60.0 RPM</span>
+        </div>
+        <div class="readout-item">
+          <span class="readout-label">Output Torque (T<sub>2</sub>)</span>
+          <span id="readout_t2" class="readout-val driven">38.0 N·m</span>
+        </div>
+        <div class="readout-item">
+          <span class="readout-label">Gear Ratio (i)</span>
+          <span id="readout_i" class="readout-val">2.00 : 1</span>
+        </div>
+        <div class="readout-item">
+          <span class="readout-label">Efficiency (&eta;)</span>
+          <span id="readout_eta" class="readout-val driven">95%</span>
+        </div>
+      </div>
+
+      <!-- Driver Gear (A) Inputs -->
+      <h3 class="panel-section-title driver-title">Driver Gear (A)</h3>
+
+      <div class="control-group">
+        <div class="label-row"><label for="r1_radius">Radius (R<sub>1</sub>) [Units]</label></div>
+        <div class="input-row">
+          <input type="range" id="r1_radius" min="5" max="500" step="1" value="100" />
+          <input type="number" id="num_r1" class="num-input" value="100" min="1" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row"><label for="w1_rpm">Input Speed (&omega;<sub>1</sub>) [RPM]</label></div>
+        <div class="input-row">
+          <input type="range" id="w1_rpm" min="-1000" max="1000" step="10" value="120" />
+          <input type="number" id="num_w1" class="num-input" value="120" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row"><label for="t1_torque">Input Torque (T<sub>1</sub>) [N·m]</label></div>
+        <div class="input-row">
+          <input type="range" id="t1_torque" min="1" max="500" step="1" value="20" />
+          <input type="number" id="num_t1" class="num-input" value="20" min="0.1" />
+        </div>
+      </div>
+
+      <!-- Driven Gear (B) Inputs -->
+      <h3 class="panel-section-title driven-title">Driven Gear (B)</h3>
+
+      <div class="control-group">
+        <div class="label-row"><label for="r2_radius">Radius (R<sub>2</sub>) [Units]</label></div>
+        <div class="input-row">
+          <input type="range" id="r2_radius" min="5" max="500" step="1" value="200" />
+          <input type="number" id="num_r2" class="num-input" value="200" min="1" />
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row"><label for="eta_eff">Efficiency (&eta;) [%]</label></div>
+        <div class="input-row">
+          <input type="range" id="eta_eff" min="1" max="100" step="1" value="95" />
+          <input type="number" id="num_eta" class="num-input" value="95" min="1" max="100" />
+        </div>
+      </div>
+
+      <footer>
+        Vibe-Coded with Gemini Canvas | Edu on Air 2026
+      </footer>
+    </aside>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // DOM Controls
+    const inputs = {
+      r1: document.getElementById('r1_radius'), numR1: document.getElementById('num_r1'),
+      w1: document.getElementById('w1_rpm'), numW1: document.getElementById('num_w1'),
+      t1: document.getElementById('t1_torque'), numT1: document.getElementById('num_t1'),
+      r2: document.getElementById('r2_radius'), numR2: document.getElementById('num_r2'),
+      eta: document.getElementById('eta_eff'), numEta: document.getElementById('num_eta')
+    };
+
+    const readouts = {
+      w2: document.getElementById('readout_w2'),
+      t2: document.getElementById('readout_t2'),
+      i: document.getElementById('readout_i'),
+      eta: document.getElementById('readout_eta')
+    };
+
+    let angleA = 0;
+    let angleB = 0;
+    let lastTime = performance.now();
+
+    function syncInputs(source, target) {
+      target.value = source.value;
+      updateCalculations();
+    }
+
+    // Two-way binding for sliders and numeric boxes
+    [['r1', 'numR1'], ['w1', 'numW1'], ['t1', 'numT1'], ['r2', 'numR2'], ['eta', 'numEta']].forEach(([slider, num]) => {
+      inputs[slider].addEventListener('input', () => syncInputs(inputs[slider], inputs[num]));
+      inputs[num].addEventListener('input', () => syncInputs(inputs[num], inputs[slider]));
+    });
+
+    function updateCalculations() {
+      const r1 = Math.max(0.1, parseFloat(inputs.numR1.value) || 1);
+      const r2 = Math.max(0.1, parseFloat(inputs.numR2.value) || 1);
+      const w1 = parseFloat(inputs.numW1.value) || 0;
+      const t1 = parseFloat(inputs.numT1.value) || 0;
+      const eta = Math.min(100, Math.max(0, parseFloat(inputs.numEta.value) || 100)) / 100;
+
+      const ratio = r2 / r1;
+      const w2 = -w1 / ratio;
+      const t2 = t1 * ratio * eta;
+
+      readouts.i.textContent = `${ratio.toFixed(2)} : 1`;
+      readouts.w2.textContent = `${w2.toFixed(1)} RPM`;
+      readouts.t2.textContent = `${t2.toFixed(1)} N·m`;
+      readouts.eta.textContent = `${(eta * 100).toFixed(0)}%`;
+    }
+
+    function drawGear(ctx, x, y, radius, angle, color, teeth) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+
+      // Base Circle
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Teeth Rendering
+      const toothAngle = (Math.PI * 2) / teeth;
+      const toothHeight = Math.min(12, radius * 0.15);
+
+      ctx.fillStyle = color;
+      for (let i = 0; i < teeth; i++) {
+        ctx.fillRect(-toothHeight / 2, -radius - toothHeight / 2, toothHeight, toothHeight);
+        ctx.rotate(toothAngle);
+      }
+
+      // Hub & Pointer Line
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(5, radius * 0.2), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -radius);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function animate(currentTime) {
+      const dt = (currentTime - lastTime) / 1000;
+      lastTime = currentTime;
+
+      const r1 = Math.max(0.1, parseFloat(inputs.numR1.value) || 1);
+      const r2 = Math.max(0.1, parseFloat(inputs.numR2.value) || 1);
+      const w1 = parseFloat(inputs.numW1.value) || 0;
+      const w2 = -w1 * (r1 / r2);
+
+      // Rotational speed calculation
+      angleA += (w1 * Math.PI / 30) * dt;
+      angleB += (w2 * Math.PI / 30) * dt;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Dynamic Canvas Scaling
+      const totalR = r1 + r2;
+      const maxCanvasDim = canvas.width * 0.65;
+      const scale = Math.min(2.5, maxCanvasDim / totalR);
+
+      const renderR1 = r1 * scale;
+      const renderR2 = r2 * scale;
+
+      const centerX = canvas.width / 2 - (renderR2 - renderR1) / 2;
+      const centerY = canvas.height / 2;
+
+      const x1 = centerX - renderR1;
+      const x2 = centerX + renderR2;
+
+      // Draw Gears
+      drawGear(ctx, x1, centerY, renderR1, angleA, '#38bdf8', Math.max(8, Math.round(r1 / 5)));
+      drawGear(ctx, x2, centerY, renderR2, angleB, '#f59e0b', Math.max(8, Math.round(r2 / 5)));
+
+      requestAnimationFrame(animate);
+    }
+
+    updateCalculations();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
